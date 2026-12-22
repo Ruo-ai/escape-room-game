@@ -110,3 +110,81 @@ let shot=new URLSearchParams(location.search).get('shot')
 if(shot==='escaped')elapsed='02:47';if(shot==='safe')elapsed='02:39';if(shot==='keypad'){openLock(0);press('5');press('8')}
 if(['safe','escaped'].includes(shot)){stage=2;inventory();say(clues[1]);openLock(2);for(let k of '+++✓--✓')press(k);if(shot==='escaped')for(let k of '++++++✓')press(k)}
 </script>
+<style>
+  #dive-pencil, #dive-notes, #dive-notes button {
+    background: #082431;
+    color: #b8fff4;
+    border: 1px solid #59cfc7;
+    border-radius: 10px;
+    font: 14px/1.5 system-ui, sans-serif;
+  }
+  #dive-pencil, #dive-notes button {
+    cursor: pointer;
+    padding: 6px 12px;
+  }
+  #dive-pencil {
+    position: fixed;
+    left: 6px;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+  #dive-notes { width: min(360px, 80vw); padding: 18px; margin: auto; }
+  #dive-notes::backdrop { background: #001321ad; }
+  #dive-notes textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: min(32vh, 220px);
+    margin: 12px 0;
+    padding: 10px;
+    background: #021722;
+    color: white;
+    font: 16px/1.6 monospace;
+    user-select: text;
+    touch-action: auto;
+  }
+  #dive-notes form { display: flex; align-items: center; justify-content: space-between; }
+</style>
+<button id="dive-pencil" aria-keyshortcuts="N" title="Clue notebook (N)">✎ Notes</button>
+<dialog id="dive-notes" aria-labelledby="dive-heading">
+  <label id="dive-heading" for="dive-pad">Clue notebook</label>
+  <textarea id="dive-pad" autofocus maxlength="2000"
+    placeholder="Drawer code, relay order, dial markings…"></textarea>
+  <form method="dialog">
+    <small id="dive-save" role="status">Notes last until reload</small>
+    <button>Back to dive</button>
+  </form>
+</dialog>
+<script>
+(() => {
+  const notes = document.getElementById('dive-notes')
+  const pad = document.getElementById('dive-pad')
+  const status = document.getElementById('dive-save')
+  const storageKey = 'last-dive.clues.v1'
+  function sync(load) {
+    try {
+      if (load) pad.value = sessionStorage.getItem(storageKey) || ''
+      else sessionStorage.setItem(storageKey, pad.value)
+      status.textContent = 'Saved in this tab'
+    } catch {
+      status.textContent = 'Notes last until reload'
+    }
+  }
+  sync(true)
+  pad.addEventListener('input', () => sync(false))
+  document.getElementById('dive-pencil').onclick = () => notes.showModal()
+  window.addEventListener('keydown', event => {
+    if (notes.open) {
+      event.stopImmediatePropagation()
+      return
+    }
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+    if (event.target.closest?.('input, textarea, [contenteditable]')) return
+    if (event.key.toLowerCase() === 'n') {
+      event.preventDefault()
+      event.stopImmediatePropagation()
+      notes.showModal()
+    }
+  }, true)
+})()
+</script>
