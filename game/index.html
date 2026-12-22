@@ -1,6 +1,13 @@
 <!doctype html><meta charset=utf-8><title>The Last Dive</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#051015;color:#ffe5b7;display:grid;place-items:center;height:100vh;font:16px Arial}main{width:min(100vw,160vh);aspect-ratio:1.6;position:relative;container-type:inline-size;background:#091b21;overflow:hidden}svg{width:100%;height:100%;display:block}g[role]{cursor:pointer;outline:none}g[role]:hover,g[role]:focus-visible{filter:brightness(1.35) drop-shadow(0 0 6px orange)}
+*{box-sizing:border-box}body{margin:0;background:#051015;color:#ffe5b7;display:grid;place-items:center;height:100vh;font:16px Arial}main{width:min(100vw,160vh);aspect-ratio:1.6;position:relative;container-type:inline-size;background:#091b21;overflow:hidden}main>svg{width:100%;height:100%;display:block}g[role]{cursor:pointer;outline:none}g[role]:hover,g[role]:focus-visible{filter:brightness(1.35) drop-shadow(0 0 6px orange)}
+@keyframes float{to{translate:4px -16px}}.swim{animation:float 4s ease-in-out infinite alternate}.swim:nth-child(even){animation-delay:-3s}
+@keyframes drift{to{translate:0 -450px}}.bubble{animation:drift 6s linear infinite}
+@keyframes sway{to{rotate:7deg}}.needle{animation:sway 2s infinite alternate}
+@keyframes pulse{to{opacity:.25}}.warning{animation:pulse .8s infinite alternate}
+@keyframes rise{from{opacity:0}}.day{animation:rise 4s both}.card{animation:rise 1s 3s both}
+@keyframes away{to{translate:90px 550px}}.away{animation:away 5s both}
+.still *{animation-play-state:paused!important}.still .day,.still .card,.still .away{animation:none;opacity:1}
 </style><main><svg width="1280" height="800" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 800"><rect width="1280" height="800" fill="#091b21"/><svg y="80" width="1280" height="608" id="room"></svg><g id="hud"></g><g id="popup"></g></svg></main>
 <script>
 const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
@@ -12,7 +19,7 @@ const ring=(n,r,f)=>repeat(n,i=>`<g transform="rotate(${360*i/n}) translate(0 -$
 const hot=(i,x,y,name,art)=>`<g transform="translate(${x} ${y})" role="button" tabindex="0" aria-label="${name}" onclick="openLock(${i})"><title>${name}</title>${art}</g>`
 const colors=['#ff885e','#69f4e0','#ffc64e'],symbols=['▲','◆','●']
 let seed=32,rand=()=> (seed=seed*16807%2147483647)/2147483647
-function jelly(x,y,k){return `<g transform="translate(${x} ${y}) scale(${k}) rotate(12)">
+function jelly(x,y,k){return `<g class="swim" transform="translate(${x} ${y}) scale(${k}) rotate(12)">
 ${circle(0,0,135,'url(#glow)')}
 ${repeat(10,i=>`<path transform="translate(${i*9-41} 0)" d="M0 0 q${i*4-22} 33 0 67 t-5 ${rand()*90+25}" stroke="#9fffe9" opacity=".7" fill="none" stroke-width="${rand()*4+1}"/>`)}
 <path d="M-59 0a59 56 0 0 1 118 0 Q45 18 30 1 Q14 20 0 1 Q-14 20 -30 1 Q-45 18 -59 0" fill="url(#bell)" stroke="#ccfff1" stroke-width="3"/>
@@ -22,7 +29,7 @@ room.innerHTML=`<defs>
 ${Object.entries({gold:['#613621','#ffc476','#b66c38','#572a1f'],steel:['#49656a','#25444d','#132e39','#091923'],sea:['#52d9db','#087993','#074561','#02162c'],bell:['#efffff','#72ffde','#31cece','#8cfff3']}).map(([id,a])=>`<linearGradient id="${id}" x2="0" y2="1">${a.map((c,i)=>`<stop offset="${i/3}" stop-color="${c}"/>`).join('')}</linearGradient>`).join('')}
 <radialGradient id="glow"><stop stop-color="#5bffee" stop-opacity=".7"/><stop offset="1" stop-color="#00fff7" stop-opacity="0"/></radialGradient>
 <radialGradient id="lamp"><stop stop-color="#ffbd54" stop-opacity=".7"/><stop offset="1" stop-color="#ff9300" stop-opacity="0"/></radialGradient>
-<clipPath id="glass">${circle(0,0,197,'white')}</clipPath></defs>
+<clipPath id="glass">${circle(0,0,197,'white')}</clipPath></defs><g id="control">
 ${rect(0,0,1280,608,metal)}
 ${repeat(8,i=>rect(i*160,0,160,550,'none',0,'#10272e',2)+repeat(6,j=>bolt(i*160+11,22+j*93)))}
 ${repeat(3,i=>rect(-10,12+i*22,1310,21,brass)+repeat(6,j=>rect(30+j*235,9+i*22,20,27,metal)))}
@@ -32,83 +39,162 @@ ${rect(0,544,1280,80,metal)+repeat(24,i=>`<path stroke="#091820" stroke-width="4
 ${circle(0,8,244,dark)+circle(0,0,239,brass,dark,6)+circle(0,0,229,metal)+ring(28,218,()=>bolt(0,0))+circle(0,0,205,brass,dark,5)}
 <g clip-path="url(#glass)">${circle(0,0,198,'url(#sea)')}
 ${repeat(7,i=>`<path fill="#acfefa" opacity=".09" d="M${i*64-112} -200 l-200 420 250 -420Z"/>`)}
+${foam()}
 ${repeat(110,()=>circle(rand()*400-200,rand()*400-200,rand()*2,'#bfffff66'))}
 ${repeat(13,i=>`<path transform="translate(${rand()*145-174} ${rand()*85-80}) scale(${rand()+.4})" fill="#07405b" d="M0 0q10 -9 21 0q-10 9 -21 0l-7 6v-12Z"/>`)}
 ${jelly(-100,70,.48)+jelly(123,-67,.42)+jelly(18,-34,1.07)}
 ${repeat(33,i=>`<path d="M${i*13-205} 210q-38 -60 0 -${rand()*95+50+i*i/18}q-12 30 22 160" fill="#031e30"/>`)}</g></g>
 ${[218,1050].map(x=>circle(x,104,185,'url(#lamp)')+rect(x-56,61,112,46,'#fff4af',22,'#814722',7)+repeat(5,i=>rect(x-38+i*18,60,5,48,brass,2,'none'))).join('')}
-${hot(-1,207,216,'Pressure gauges',rect(-155,-79,310,158,metal,20)+repeat(3,i=>`<g transform="translate(${i*97-97} -15)">${circle(0,0,46,brass,dark)+circle(0,0,37,'#f8da99',dark)+ring(20,32,()=>rect(-1,0,2,6,dark,0,'none'))}<path transform="rotate(${i*90-65})" d="M-4 4L0 -30L4 4Z" fill="#ac3726"/>${circle(0,0,5,dark)+rect(-26,49,52,32,brass)+label(0,74,'582'[i],27,'#281917')}</g>`))}
+${hot(-1,207,216,'Pressure gauges',rect(-155,-79,310,158,metal,20)+repeat(3,i=>`<g transform="translate(${i*97-97} -15)">${circle(0,0,46,brass,dark)+circle(0,0,37,'#f8da99',dark)+ring(20,32,()=>rect(-1,0,2,6,dark,0,'none'))}<path class="needle" transform="rotate(${i*90-65})" d="M-4 4L0 -30L4 4Z" fill="#ac3726"/>${circle(0,0,5,dark)+rect(-26,49,52,32,brass)+label(0,74,'582'[i],27,'#281917')}</g>`))}
 ${rect(56,303,280,90,metal)+repeat(7,i=>rect(84,314+i*10,220,6,dark,3,'none'))}
 ${hot(0,208,466,'Tool drawer',rect(-167,-76,334,188,metal,12)+rect(-177,-84,354,23,brass)+rect(-147,-44,294,130,'#19353e',8,'#a97544')+rect(-126,-18,114,23,brass)+label(-69,42,'TOOLS',22)+rect(18,-34,104,110,dark)+rect(30,-25,80,17,'#77fadc')+repeat(12,i=>rect(31+i%3*27,Math.floor(i/3)*18,23,15,brass,3,dark,1)))}
 ${hot(1,639,504,'Signal relay',rect(-193,-52,386,131,metal,16)+rect(-177,-39,354,102,dark,12,'#986339')+label(0,-13,'S I G N A L   R E L A Y',15)+repeat(3,i=>circle(i*92-92,24,29,brass)+circle(i*92-92,24,23,colors[i],dark)+label(i*92-92,32,symbols[i],26,dark)))}
 ${hot(2,1053,347,'Escape hatch',rect(-161,-212,322,442,brass,86)+rect(-149,-200,298,416,metal,78)+rect(-124,-175,248,365,'#142e38',62,'#07171c',8)+rect(-94,-144,188,47,brass)+label(0,-113,'↑  ASCEND',24,'#2c1b19')+ring(8,87,()=>rect(-10,0,20,86,brass))+circle(0,0,87,'none',dark,28)+circle(0,0,87,'none',brass,18)+circle(0,0,44,brass,dark)+circle(0,0,32,dark)+label(0,10,'✦',32)+repeat(3,i=>circle(i*44-44,140,13,'#482820',brass)+circle(i*44-44,140,7,'#ff724d').replace('<circle','<circle id="light'+i+'"'))+repeat(2,i=>rect(114,i*202-125,55,62,metal)+rect(132,i*202-134,22,80,brass)))}
-`
+</g><g id="engine"></g>`
 let stage=0,active=null,input='',value=0,start=Date.now(),audio
-const clues=['Signal strip · ◆ ▲ ● ◆','Depth chart · ↓ 3   ↑ 1   ↓ 7','Hatch released']
-const tips=['Read the brass tags under the three gauges from left to right.','Repeat the strip on the relay. Diamond, triangle, circle, diamond.','Set each depth on the chart and press SET after each one.']
-function tick(){if(stage===3||shot)return;let s=Math.floor((Date.now()-start)/1000);elapsed=[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');draw()}
-let elapsed='00:00',message='',retry=false;setInterval(tick,1000)
-function tone(f){if(!navigator.userActivation.isActive)return;audio??=new AudioContext();let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.connect(g).connect(audio.destination);g.gain.value=.07;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.28);o.start();o.stop(audio.currentTime+.3)}
+const $=id=>document.getElementById(id),mint='#81ffdb'
+const readings='Tank pressure · A 80 bar · B 20 bar · C 50 bar'
+const tasks=['TOOL DRAWER','SIGNAL RELAY','HATCH DIAL','ENGINE • FUSE','ENGINE • VALVES','CONTROL • ASCEND']
+const clues=['Signal strip · ◆ ▲ ● ◆','Depth chart · ↓ 3   ↑ 1   ↓ 7','Fuse kit · 4 / 6 / 8 A · fit in engine room','Bus live · prime valves from low to high','Ballast clear · return to ASCEND']
+const logs=['Seven, this is Mara. The crew is safe. Can you hear me?',
+'That click came through. I knew you were still down there.',
+'Your signal lit up the deck. Dad has your old headset on.',
+'It’s Dad. Remember fixing that little boat in the rain?',
+'There’s the hum. I’ve kept the porch light on, kid.',
+'We see your bubbles. Come on up. I’m right here.']
+const tips=[['Look above the tool drawer.','Read the brass tags left to right — 5, 8, 2.'],['Inspect the strip in inventory.','Press ◆ ▲ ● ◆ in that order.'],['Use the chart on the hatch wheel.','SET at 3, then 1, then 7.'],['Take the lightning kit to the engine fuse panel.','Select 6 A on the engine panel.'],['Compare the three tank pressures.','On PRIME press B, C, A.'],['Return to the control room.','Press ASCEND on the right.']]
+let elapsed='00:00',message='',retry=false,muted=false,area=0,finished=false,hints=0,help=[],entries=new Set()
+let shot=Number(new URLSearchParams(location.search).get('shot'))
+function tick(){
+if(finished||shot)return
+let s=Math.floor((Date.now()-start)/1000)
+elapsed=[Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')
+$('clock').textContent=elapsed
+}
+setInterval(tick,1000)
+function tone(f,d=0,len=.28,to=f){
+if(!audio||muted)return
+let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+d
+o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+len)
+o.connect(g).connect(audio.destination);g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.start(t);o.stop(t+len)
+}
+function wake(e){
+if(!e.isTrusted||!window.AudioContext||$('dive-notes').open)return
+audio??=new AudioContext();if(!muted&&audio.state==='suspended')audio.resume()
+tone(520,0,.06,260)
+}
+for(let event of ['pointerdown','keydown'])window.addEventListener(event,wake,true)
+function mute(){muted=!muted;if(audio)muted?audio.suspend():audio.resume();draw()}
 function say(s){message=s;draw()}
-function hint(){if(stage<3)say(tips[stage])}
+function hint(){if(!finished){hints++;say(tips[stage][help[stage]?1:0]);help[stage]=true}}
+function updateNotes(){
+if($('entries'))$('entries').textContent=[...entries,'','RADIO LOG',...logs.slice(0,stage+1)].join('\n')
+}
+function record(s){entries.add(s);updateNotes();say(s)}
+function travel(i){
+if(finished)return
+dismiss();area=i;$('control').style.display=i?'none':''
+$('engine').style.display=i?'':'none'
+tone(980,0,.9)
+if(i)record(readings);else say(stage===5?clues[4]:'Control room · '+tasks[stage])
+}
+function item(i){if(i===2&&area&&stage===3)openLock(3);else say(clues[i])}
+function radio(){
+if(active!==null||finished)return
+active=-3;tone(1120,.25,.7)
+popup.innerHTML=rect(0,80,1280,608,'#00121988')+rect(200,276,880,223,metal,20,brass,6)+label(640,324,'◉  SURFACE  /  TRANSMISSION 0'+stage,19,mint)+label(640,389,logs[stage],22)+button(640,450,214,46,'CONTINUE','dismiss()')
+}
+function foam(){return repeat(32,i=>`<g class="bubble" style="animation-delay:-${i*.17}s">${circle(i*83%380-190,218,2+i%5,'none','#baffff77',1.6)}</g>`)}
+function renderEngine(){
+$('engine').innerHTML=rect(0,0,1280,608,metal)+repeat(16,i=>rect(i*82,0,78,608,dark)+bolt(i*82+39,22)+bolt(i*82+39,585))+
+repeat(4,i=>rect(0,49+i*159,1280,32,brass)+repeat(9,j=>rect(22+j*150,43+i*159,24,44,metal)))+
+hot(-2,0,0,'Accumulator tanks',repeat(3,i=>`<g transform="translate(${179+i*262} 300)">
+${rect(-112,-260,224,520,brass,100)+rect(-104,-250,208,500,metal,96)+
+repeat(2,j=>rect(-117,j*345-185,234,30,brass)+bolt(-94,j*345-170)+bolt(94,j*345-170))+
+circle(0,-66,93,brass,dark,6)+circle(0,-66,82,dark)+circle(0,-66,71,'#123d44','#79cfc2',2)}
+<g transform="translate(0 -66)">${ring(40,66,j=>rect(-1,0,3,j%5?6:13,mint,0,'none'))}
+<path class="needle" transform="rotate(${[78,-78,0][i]})" fill="#ff9854" d="M-6 5L0 -55L6 5Z"/>${circle(0,0,9,brass)}</g>
+${rect(-80,39,160,49,dark)+label(0,73,[80,20,50][i]+' bar',26,mint)+circle(0,125,28,colors[i],dark)+label(0,135,'ABC'[i],30,dark)+repeat(6,j=>rect(j*22-62,202,14,21,dark))}
+</g>`))+
+rect(852,23,385,562,metal,24,brass,7)+repeat(4,i=>bolt(875+i%2*338,49+Math.floor(i/2)*510))+
+label(1044,78,'BALLAST  /  07',24)+
+hot(3,1044,186,'Fuse panel',rect(-160,-82,320,164,dark,12,'#bc8756')+label(0,-46,'PUMP 2 A  +  MOTOR 4 A',19,mint)+rect(-115,-27,230,53,metal)+repeat(2,i=>rect(-102+i*175,-30,29,60,brass))+rect(-72,-17,144,33,stage>=4?mint:dark)+label(0,63,stage>=4?'BUS LIVE':'ϟ FIT FUSE',23))+
+hot(4,1044,420,'Prime valves',rect(-160,-124,320,250,dark,14,'#bc8756')+label(0,-83,'LOW → HIGH',21,mint)+repeat(3,i=>`<g transform="translate(${i*99-99} -12)">${ring(6,36,()=>rect(-5,0,10,35,brass))+circle(0,0,38,'none',colors[i],9)+circle(0,0,21,metal)+label(0,7,'ABC'[i],22)}</g>`)+label(0,83,stage===5?'PRIMED':'PRIME',26)+`<g class="${stage<5?'warning':''}">${circle(-110,74,50,'url(#lamp)')+circle(-110,74,13,stage===5?mint:colors[0],brass)}</g>`)
+}
 function button(x,y,w,h,name,action,color='#ffe4a6',size=18){
 return `<g role="button" tabindex="0" onclick="${action}">${rect(x-w/2,y-h/2,w,h,'#19333c',7,'#a68658',2)+label(x,y+size*.34,name,size,color)}</g>`}
 function draw(){
-hud.innerHTML=label(156,51,'⚓ THE LAST DIVE',31)+label(433,47,'SUBMERSIBLE  /  07',16,'#81dbce')+label(901,49,elapsed,24)+button(1030,40,112,42,'? HINT','hint()')+button(1177,40,136,42,'↻ RESTART','restart()')+label(87,750,'INVENTORY',16,'#81dbce')+repeat(3,i=>button(193+i*82,744,68,68,i<stage?['◆','▤','⚓'][i]:'·',i<stage?'say(clues['+i+'])':'','#ffbd67',34))+`<g text-anchor="start"><text x="425" y="732" font-family="monospace" font-size="16" fill="#81dbce">${stage} / 3 LOCKS RELEASED</text><text x="425" y="765" font-family="sans-serif" font-size="19" fill="#ffe4a6">${message}</text></g>`
+hud.innerHTML=label(148,51,'⚓ THE LAST DIVE',29)+repeat(2,i=>button(380+i*173,40,166,46,['CONTROL ROOM','ENGINE ROOM'][i],'travel('+i+')',i===area?'#70ffcc':'#baa78e',19))+rect(315+area*173,62,130,4,'#70ffcc',2,'none')+button(712,40,126,42,muted?'MUTED':'SOUND ON','mute()')+label(866,49,elapsed,24).replace('<text','<text id="clock"')+button(1010,40,112,42,'? HINT','hint()')+button(1177,40,136,42,'↻ RESTART','restart()')+label(86,730,'INVENTORY',16,'#81dbce')+repeat(3,i=>button(193+i*82,744,68,68,i<stage?['◆','▤','ϟ'][i]:'·',i<stage?'item('+i+')':'','#ffbd67',34))+label(536,726,stage+' / 5 LOCKS RELEASED',18,'#81dbce')+label(830,726,'NEXT  /  '+tasks[stage],17)+button(1164,722,161,39,'◉ RADIO '+stage,'radio()')+`<text x="425" y="771" font-family="sans-serif" font-size="19" fill="#ffe4a6">${message}</text>`
 }
 function restart(){location.href=location.pathname}
 function inventory(){for(let i=0;i<3;i++)document.getElementById('light'+i).setAttribute('fill',i<stage?'#70ffcc':'#ff724d')}
-function dismiss(){popup.innerHTML='';active=null}
+function dismiss(){if(finished)return;popup.innerHTML='';active=null}
 function openLock(i){
-if(active!==null||stage===3)return
-if(i===-1)return say('Brass gauge tags, left to right   •   5   8   2')
+if(active!==null||finished)return
+if(i===-1)return record('Gauge tags · 5 8 2')
+if(i===-2)return record(readings)
+if(i===2&&stage>=3)return stage===5?end():say('Engine offline. Take the fuse kit to the engine room.')
 if(i<stage)return say(clues[i])
-if(i>stage)return say(stage?'The hatch needs power from the signal relay.':'No power. Check the tool drawer first.')
+if(i>stage)return say('Interlocked. Next step — '+tasks[stage])
 active=i;input='';value=0;retry=false;show()
 }
 function show(){
-let i=active,win=i===3
-let code=(i===1?[...input].map(n=>symbols[n-1]).join(' '):input).padEnd(i===1?7:3,'_')
+let i=active
+let code=(i===1?[...input].map(n=>symbols[n-1]).join(' '):i===4?[...input].map(n=>'ABC'[n-1]).join(''):input).padEnd(i===1?7:3,'_')
 let key=(x,y,k,l=k,c)=>button(x,y,100,49,l,"press('"+k+"')",c,23)
-popup.innerHTML=rect(0,80,1280,608,'#00121999',0,'none')+rect(390,win?225:119,500,win?316:530,metal,24,'#dfaa66',6)+
-(win?label(640,286,'03 / 03   •   SURFACED',18,'#8fffd9')+label(640,353,'You escaped!',48)+label(640,411,elapsed,34)+button(640,475,200,52,'DIVE AGAIN','restart()'):
-button(845,164,44,44,'×','dismiss()')+label(640,170,'LOCK 0'+(i+1)+' / 03',17,'#8fffd9')+label(640,220,['Tool drawer','Signal relay','Hatch depth dial'][i],34)+label(640,261,i?clues[i-1]:'Enter the three pressure gauge IDs.',18)+
+popup.innerHTML=rect(0,80,1280,608,'#00121999',0,'none')+rect(390,119,500,530,metal,24,'#dfaa66',6)+
+button(845,164,44,44,'×','dismiss()')+label(640,170,'LOCK 0'+(i+1)+' / 05',17,'#8fffd9')+label(640,220,['Tool drawer','Signal relay','Hatch depth dial','Fit a spare fuse','Prime valves'][i],34)+label(640,261,i===3?'Pump 2 A + motor 4 A · match total load':i===4?'Press each valve once, lowest bar first':i?clues[i-1]:'Enter the three pressure gauge IDs.',18)+
 rect(495,282,290,57,dark)+label(640,321,retry?'RETRY':code.split('').join(' '),29,'#81ffdb')+
 (i===0?repeat(12,j=>key(522+j%3*118,382+Math.floor(j/3)*62,'123456789C0✓'[j])):
+i>=3?repeat(3,j=>key(522+j*118,435,j+1,i===3?[4,6,8][j]+' A':'ABC'[j],colors[j]))+key(640,540,'C','CLEAR'):
 i===1?repeat(3,j=>key(522+j*118,435,j+1,symbols[j],colors[j]))+key(640,540,'C','CLEAR'):
-`<g transform="translate(640 449)">${circle(0,0,96,brass)+circle(0,0,86,dark)+ring(40,79,j=>rect(-2,0,4,j%4?7:17,'#fab968',0,'none'))}<g transform="rotate(${value*36})">${circle(0,-59,7,'#6affdc')}</g>${label(0,18,value,54)}</g>`+key(522,590,'-','−')+key(640,590,'✓','SET')+key(758,590,'+')))
+`<g transform="translate(640 449)">${circle(0,0,96,brass)+circle(0,0,86,dark)+ring(40,79,j=>rect(-2,0,4,j%4?7:17,'#fab968',0,'none'))}<g transform="rotate(${value*36})">${circle(0,-59,7,'#6affdc')}</g>${label(0,18,value,54)}</g>`+key(522,590,'-','−')+key(640,590,'✓','SET')+key(758,590,'+'))
 }
 function press(k){
-retry=false;tone(310+Number(k||0)*60||400)
+if(active<0||active===null||finished)return
+retry=false
 if(k==='C'){input='';return show()}
-if(active===1&&!['1','2','3'].includes(k))return
+if(active!==0&&active!==2&&!['1','2','3'].includes(k))return
 if(active===2){
 if(k==='+'||k==='-'){value=(value+(k==='+'?1:9))%10;show();return}
 if(k!=='✓')return
 input+=value
 }else if(/^\d$/.test(k)&&input.length<(active?4:3)){input+=k}
 show()
-if(active===0?k!=='✓':input.length<(active===1?4:3))return
-if(input!==['582','2132','317'][active]){input='';retry=true;show();tone(90);return}
-dismiss();stage++;inventory();tone(880)
-say('Found '+clues[stage-1])
-if(stage===3){
-document.querySelector('[aria-label="Escape hatch"]').innerHTML=rect(-157,-210,314,440,'url(#sea)',85,brass,14)+circle(0,-60,154,'url(#glow)')+label(0,40,'↑',100,'white')
-active=3;show()
-say('All systems clear. Welcome back to the surface.')
-}}
+if(active===0?k!=='✓':input.length<(active===1?4:active===3?1:3))return
+if(input!==['582','2132','317','2','231'][active]){
+input='';retry=true;show();tone(95,0,.55,55);popup.animate([{translate:'-9px'},{translate:'9px'},{translate:'0'}],{duration:130,iterations:3})
+return say(['Check all three gauge tags.','Follow the strip from left to right.','Start again at the first depth.','Fuse rejected. Add both currents.','Pressure spike. Check the tank readings.'][active])}
+dismiss();stage++;inventory();renderEngine();tone(160,0,.2,48);tone(750,.17)
+room.animate([{opacity:.55},{opacity:1}],450)
+record(clues[stage-1]);radio()
+}
 document.onkeydown=e=>{
 let k=e.key
-if(stage===3)return
+if(k==='Escape'&&!finished)return dismiss()
+if(k==='h')return hint()
 if(e.target.matches('g[role]')&&['Enter',' '].includes(k)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click'));return}
-if(active===null){if('123'.includes(k))openLock(+k-1);else if(k==='h')hint();return}
-if(k==='Escape')return dismiss()
+if(finished)return
+if(active===null){if(/^[123]$/.test(k))openLock(area?(+k===3?-2:+k+2):+k-1);return}
 if(k==='Enter'&&e.target.matches('button'))return
 press(({ArrowLeft:'-',ArrowRight:'+',Enter:'✓',Backspace:'C'})[k]||k)}
-inventory();say('Trapped below the surface. Start with the tool drawer.')
-let shot=new URLSearchParams(location.search).get('shot')
-if(shot==='escaped')elapsed='02:47';if(shot==='safe')elapsed='02:39';if(shot==='keypad'){openLock(0);press('5');press('8')}
-if(['safe','escaped'].includes(shot)){stage=2;inventory();say(clues[1]);openLock(2);for(let k of '+++✓--✓')press(k);if(shot==='escaped')for(let k of '++++++✓')press(k)}
+function end(){
+if(stage!==5||finished)return
+tick();finished=true
+let seconds=shot?167:(Date.now()-start)/1000
+let rank=seconds<=240&&!hints?'S':seconds<=480&&hints<=2?'A':'B'
+;[262,330,392,523].forEach((f,i)=>tone(f,i*.26,2))
+popup.innerHTML=rect(0,0,1280,800,'url(#sea)')+`<g class="day">${rect(0,0,1280,800,'#79f6df77')+circle(640,-60,750,'url(#lamp)')+repeat(14,i=>`<path fill="#fff9cd33" d="M${i*100} 0l${(i-6)*100} 800 100 0Z"/>`)}</g>
+<g class="away">${jelly(150,160,1.4)+jelly(1100,80,1)+jelly(1010,260,.55)}</g>
+<g transform="translate(640 400) scale(3 2)">${foam()}</g>
+<g class="card">${rect(231,171,818,465,metal,32,brass,9)+label(640,240,'07   /   SURFACED     •     5 / 5 LOCKS',21,mint)+label(640,324,'Welcome home.',58)+label(640,388,'The hatch opens. Dad pulls you into the rain.',24)+label(640,425,'For a minute, neither of you lets go.',22)+label(640,505,elapsed+'   •   '+hints+' HINTS   •   RANK '+rank,30,mint)+button(640,573,230,54,'DIVE AGAIN','restart()')}</g>`
+}
+if(![1,2,3,4].includes(shot))shot=0
+if(shot)document.body.classList.add('still')
+if(shot>=3){stage=shot===3?3:5;elapsed=shot===3?'01:28':'02:47';entries=new Set(clues.slice(0,stage))}
+renderEngine();inventory();travel(shot===2?1:0)
+if(shot===3){say(clues[2]);radio()}
+if(shot===4)end()
 </script>
 <style>
   #dive-pencil, #dive-notes, #dive-notes button {
@@ -148,6 +234,7 @@ if(['safe','escaped'].includes(shot)){stage=2;inventory();say(clues[1]);openLock
 <button id="dive-pencil" aria-keyshortcuts="N" title="Clue notebook (N)">✎ Notes</button>
 <dialog id="dive-notes" aria-labelledby="dive-heading">
   <label id="dive-heading" for="dive-pad">Clue notebook</label>
+  <div id="entries" style="white-space:pre-line;max-height:24vh;overflow:auto"></div>
   <textarea id="dive-pad" autofocus maxlength="2000"
     placeholder="Drawer code, relay order, dial markings…"></textarea>
   <form method="dialog">
@@ -170,7 +257,7 @@ if(['safe','escaped'].includes(shot)){stage=2;inventory();say(clues[1]);openLock
       status.textContent = 'Notes last until reload'
     }
   }
-  sync(true)
+  updateNotes();sync(true)
   pad.addEventListener('input', () => sync(false))
   document.getElementById('dive-pencil').onclick = () => notes.showModal()
   window.addEventListener('keydown', event => {
